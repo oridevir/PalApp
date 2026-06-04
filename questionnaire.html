@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>שאלון ESAS — הערכת תסמינים</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-dark:  #0D47A1;
+      --blue-main:  #1565C0;
+      --blue-mid:   #1976D2;
+      --blue-light: #E3F2FD;
+      --blue-pale:  #F0F7FF;
+      --blue-acc:   #42A5F5;
+      --red:        #C62828;
+      --red-light:  #FFEBEE;
+      --text-dark:  #1A237E;
+      --text-mid:   #3949AB;
+      --text-soft:  #5C6BC0;
+      --border:     #BBDEFB;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 18px;
+      background: var(--blue-light);
+      color: var(--text-dark);
+      min-height: 100vh;
+      direction: rtl;
+    }
+
+    /* ─── HEADER ─────────────────────────────────── */
+    .header {
+      background: linear-gradient(150deg, var(--blue-dark) 0%, var(--blue-mid) 100%);
+      color: #fff;
+      padding: 22px 16px 18px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(13,71,161,.35);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .logo-wrap {
+      display: inline-block;
+      background: #fff;
+      border-radius: 10px;
+      padding: 5px 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+    .logo { height: 52px; width: auto; display: block; }
+    .header h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -.3px; }
+    .header p  { font-size: .95rem; opacity: .8; margin-top: 2px; }
+
+    /* ─── LAYOUT ─────────────────────────────────── */
+    .container {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 0 14px 50px;
+    }
+
+    /* ─── SCREENS ────────────────────────────────── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ─── CARD ───────────────────────────────────── */
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px 20px;
+      margin-top: 18px;
+      box-shadow: 0 3px 14px rgba(21,101,192,.11);
+    }
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--blue-main);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--blue-light);
+    }
+
+    /* ─── FORM FIELDS ────────────────────────────── */
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--blue-main);
+      margin-bottom: 6px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 13px 15px;
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      font-size: 1.1rem;
+      color: var(--text-dark);
+      background: var(--blue-pale);
+      transition: border-color .2s, background .2s;
+      font-family: inherit;
+      direction: rtl;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--blue-main);
+      background: #fff;
+    }
+    .required { color: var(--red); }
+
+    /* ─── BUTTONS ────────────────────────────────── */
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--blue-main), var(--blue-mid));
+      color: #fff;
+      border: none;
+      border-radius: 13px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all .2s;
+      font-family: inherit;
+      box-shadow: 0 5px 14px rgba(21,101,192,.3);
+      letter-spacing: .3px;
+    }
+    .btn-primary:hover  { background: linear-gradient(135deg, var(--blue-dark), var(--blue-main)); box-shadow: 0 7px 18px rgba(21,101,192,.4); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    /* ─── PROGRESS ───────────────────────────────── */
+    .progress-wrap {
+      height: 8px;
+      background: var(--blue-light);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue-main), var(--blue-acc));
+      border-radius: 10px;
+      transition: width .35s ease;
+      width: 0%;
+    }
+    .progress-label {
+      text-align: left;
+      font-size: .92rem;
+      color: var(--text-soft);
+      margin-top: 5px;
+    }
+
+    /* ─── QUESTION CARD ──────────────────────────── */
+    .q-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px 16px 14px;
+      margin-top: 14px;
+      box-shadow: 0 2px 8px rgba(21,101,192,.09);
+      border-right: 5px solid var(--blue-main);
+      transition: border-right-color .25s;
+    }
+    .q-card.error { border-right-color: var(--red); }
+    .q-badge {
+      display: inline-block;
+      background: var(--blue-light);
+      color: var(--blue-main);
+      font-size: .88rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+    .q-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+    .q-sub {
+      font-size: .95rem;
+      color: var(--text-soft);
+      margin-top: 3px;
+      margin-bottom: 16px;
+      min-height: 16px;
+    }
+
+    /* ─── RATING BUTTONS ─────────────────────────── */
+    .rating-row {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      direction: ltr; /* 0 משמאל, 10 מימין */
+    }
+    .r-btn {
+      flex: 1;
+      min-width: 0;
+      height: 56px;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter .12s, transform .12s, box-shadow .12s;
+      font-family: inherit;
+      padding: 0;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .r-btn:hover { filter: brightness(.88); }
+    .r-btn.sel {
+      transform: scale(1.1);
+      z-index: 1;
+      position: relative;
+    }
+
+    /* ─── SCALE LABELS ───────────────────────────── */
+    .scale-ends {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      direction: ltr; /* תואם לכיוון הכפתורים */
+    }
+    .end-lbl {
+      font-size: .9rem;
+      color: var(--text-soft);
+      line-height: 1.4;
+      max-width: 48%;
+      direction: rtl; /* טקסט עברי */
+    }
+    .end-lbl.zero { text-align: left; }
+    .end-lbl.ten  { text-align: right; }
+
+    /* ─── ERROR / SUCCESS MESSAGES ───────────────── */
+    .msg-error {
+      display: none;
+      background: var(--red-light);
+      border: 1.5px solid #EF9A9A;
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--red);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .success-wrap {
+      text-align: center;
+      padding: 38px 16px;
+    }
+    .success-icon { font-size: 4rem; margin-bottom: 14px; }
+    .success-wrap h2 { font-size: 1.75rem; color: var(--blue-main); margin-bottom: 10px; }
+    .success-wrap p  { color: var(--text-soft); font-size: 1.15rem; line-height: 1.7; }
+
+    /* ─── LOADING ─────────────────────────────────── */
+    .loading-wrap {
+      display: none;
+      text-align: center;
+      padding: 18px 0;
+      color: var(--blue-main);
+      font-weight: 600;
+    }
+    .spinner {
+      display: inline-block;
+      width: 30px; height: 30px;
+      border: 3px solid var(--border);
+      border-top-color: var(--blue-main);
+      border-radius: 50%;
+      animation: spin .75s linear infinite;
+      margin-bottom: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── SUBMIT AREA ────────────────────────────── */
+    .submit-area { margin-top: 22px; }
+
+    /* ─── MOBILE TWEAKS ──────────────────────────── */
+    @media (max-width: 380px) {
+      .r-btn { height: 50px; font-size: 1.05rem; }
+      .card  { padding: 16px 14px; }
+      .q-card { padding: 14px 12px 12px; }
+    }
+    @media (max-width: 340px) {
+      .r-btn { height: 44px; font-size: .95rem; border-radius: 7px; }
+      .rating-row { gap: 3px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<header class="header">
+  <div class="logo-wrap">
+    <img class="logo" src="https://drdevir.com/Images/logo.jpg" alt="לוגו המרפאה"
+         onerror="this.closest('.logo-wrap').style.display='none'">
+  </div>
+  <h1>שאלון הערכת תסמינים ESAS</h1>
+  <p>Edmonton Symptom Assessment System</p>
+</header>
+
+<div class="container">
+
+  <!-- ══════════ SCREEN A — IDENTIFICATION ══════════ -->
+  <div id="scr-a" class="screen active">
+    <div class="card">
+      <div class="card-title">פרטי מטופל</div>
+
+      <div class="form-group">
+        <label for="firstName">שם פרטי <span class="required">*</span></label>
+        <input type="text" id="firstName" placeholder="הכנס/י שם פרטי"
+               autocomplete="given-name" inputmode="text">
+      </div>
+
+      <div class="form-group">
+        <label for="lastName">שם משפחה <span class="required">*</span></label>
+        <input type="text" id="lastName" placeholder="הכנס/י שם משפחה"
+               autocomplete="family-name" inputmode="text">
+      </div>
+
+      <div class="form-group">
+        <label for="datetime">תאריך ושעה <span class="required">*</span></label>
+        <input type="datetime-local" id="datetime">
+      </div>
+
+      <div class="msg-error" id="err-a">יש למלא את כל השדות לפני המשך.</div>
+      <button class="btn-primary" onclick="goToQuestionnaire()">המשך לשאלון ←</button>
+    </div>
+  </div>
+
+  <!-- ══════════ SCREEN B — QUESTIONNAIRE ══════════ -->
+  <div id="scr-b" class="screen">
+    <div class="card">
+      <div class="card-title">אנא דרג/י כל תסמין בין 0 (ללא כלל) ל-10 (חמור מאוד)</div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="prog-bar"></div>
+      </div>
+      <div class="progress-label" id="prog-label">0 מתוך 9 שאלות נענו</div>
+    </div>
+
+    <!-- Each question is rendered here by JS -->
+    <div id="questions-wrap"></div>
+
+    <div class="submit-area">
+      <div class="msg-error" id="err-b">יש לסמן ערך בכל השאלות לפני השליחה.</div>
+      <div class="loading-wrap" id="loading">
+        <div class="spinner"></div>
+        <div>שולח נתונים, אנא המתן...</div>
+      </div>
+      <button class="btn-primary" id="submit-btn" onclick="submitForm()">שלח שאלון ✓</button>
+    </div>
+  </div>
+
+  <!-- ══════════ SCREEN C — SUCCESS ══════════ -->
+  <div id="scr-c" class="screen">
+    <div class="card">
+      <div class="success-wrap">
+        <div class="success-icon">✅</div>
+        <h2>תודה רבה!</h2>
+        <p>השאלון נשלח בהצלחה.<br>המידע יועבר לצוות המטפל.</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+  /* ─── CONFIG ─────────────────────────────────────── */
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzvA6N1SGoi4UC3qSzDsZsyk0a9TcAt13SU5bN81aeCLD7qq8T9E1dy2T56mJjcBAJntA/exec';
+
+  /* ─── QUESTION DEFINITIONS ───────────────────────── */
+  // label0 = תווית לערך 0 (שמאל), label10 = תווית לערך 10 (ימין)
+  const QUESTIONS = [
+    { id: 'pain',       title: 'כאב',           sub: '',                            label0: 'ללא כאב',             label10: 'הקשה ביותר'        },
+    { id: 'fatigue',    title: 'עייפות',         sub: '(עייפות = חוסר אנרגיה)',      label0: 'ללא עייפות',          label10: 'קשה ביותר'         },
+    { id: 'drowsiness', title: 'ישנוניות',       sub: '(ישנוניות = תחושת נמנום)',    label0: 'ללא ישנוניות',        label10: 'קשה ביותר'         },
+    { id: 'nausea',     title: 'בחילות',         sub: '',                            label0: 'ללא בחילה',           label10: 'קשות ביותר'        },
+    { id: 'appetite',   title: 'חוסר תיאבון',   sub: '',                            label0: 'ללא חוסר תיאבון',    label10: 'לחלוטין'           },
+    { id: 'dyspnea',    title: 'קוצר נשימה',    sub: '',                            label0: 'ללא קוצר נשימה',     label10: 'קשה ביותר'         },
+    { id: 'depression', title: 'דיכאון',         sub: '(דיכאון = תחושת עצב)',        label0: 'ללא דיכאון',          label10: 'הקשה ביותר'        },
+    { id: 'anxiety',    title: 'חרדה',           sub: '(חרדה = תחושת דאגה)',         label0: 'ללא חרדה',            label10: 'הקשה ביותר'        },
+    { id: 'wellbeing',  title: 'הרגשה כללית',   sub: '',                            label0: 'הרגשה כללית מצוינת', label10: 'גרועה ביותר'       },
+  ];
+
+  /* ─── COLOR LOOKUP (ירוק 0-3 | כתום 4-7 | אדום 8-10) ── */
+  const _C = [
+    //  hue  sat  lig
+    [  128,  68,  38 ],  // 0  ירוק כהה
+    [  124,  65,  40 ],  // 1  ירוק
+    [  119,  62,  40 ],  // 2  ירוק
+    [  113,  59,  40 ],  // 3  ירוק-בהיר
+    [   34,  88,  44 ],  // 4  כתום-בהיר
+    [   28,  86,  42 ],  // 5  כתום
+    [   24,  84,  41 ],  // 6  כתום
+    [   19,  82,  40 ],  // 7  כתום-כהה
+    [    8,  80,  40 ],  // 8  אדום-כתום
+    [    3,  82,  38 ],  // 9  אדום
+    [    0,  85,  36 ],  // 10 אדום כהה
+  ];
+  function valColor(v) {
+    const [h, s, l] = _C[v];
+    return {
+      full:   `hsl(${h},${s}%,${l}%)`,
+      light:  `hsl(${h},48%,93%)`,
+      border: `hsl(${h},${Math.round(s * .76)}%,65%)`,
+      shadow: `hsla(${h},${s}%,${l}%,.38)`,
+    };
+  }
+
+  function applyUnsel(btn) {
+    const c = valColor(Number(btn.dataset.val));
+    btn.style.background  = c.light;
+    btn.style.borderColor = c.border;
+    btn.style.color       = c.full;
+    btn.style.boxShadow   = 'none';
+  }
+
+  function applySel(btn) {
+    const c = valColor(Number(btn.dataset.val));
+    btn.style.background  = c.full;
+    btn.style.borderColor = c.full;
+    btn.style.color       = '#fff';
+    btn.style.boxShadow   = `0 4px 12px ${c.shadow}`;
+  }
+
+  const ratings = {};
+
+  /* ─── BUILD QUESTIONS ────────────────────────────── */
+  function buildQuestions() {
+    const wrap = document.getElementById('questions-wrap');
+    QUESTIONS.forEach((q, idx) => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      card.id = `qcard-${q.id}`;
+      // סרגל: 0 משמאל, 10 מימין — הכותרות תואמות
+      card.innerHTML = `
+        <div class="q-badge">שאלה ${idx + 1} מתוך ${QUESTIONS.length}</div>
+        <div class="q-title">${q.title}</div>
+        <div class="q-sub">${q.sub}</div>
+        <div class="rating-row" id="row-${q.id}"></div>
+        <div class="scale-ends">
+          <span class="end-lbl zero">0 — ${q.label0}</span>
+          <span class="end-lbl ten">10 — ${q.label10}</span>
+        </div>`;
+      wrap.appendChild(card);
+
+      const row = card.querySelector(`#row-${q.id}`);
+      for (let v = 0; v <= 10; v++) {
+        const btn = document.createElement('button');
+        btn.className = 'r-btn';
+        btn.textContent = v;
+        btn.dataset.val = v;
+        btn.setAttribute('aria-label', `${q.title}: ${v}`);
+        applyUnsel(btn);
+        btn.addEventListener('click', () => pick(q.id, v, btn));
+        row.appendChild(btn);
+      }
+    });
+  }
+
+  function pick(qid, val, btn) {
+    const row = document.getElementById(`row-${qid}`);
+    row.querySelectorAll('.r-btn').forEach(b => { b.classList.remove('sel'); applyUnsel(b); });
+    btn.classList.add('sel');
+    applySel(btn);
+    ratings[qid] = val;
+    document.getElementById(`qcard-${qid}`).classList.remove('error');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const n = Object.keys(ratings).length;
+    document.getElementById('prog-bar').style.width = (n / QUESTIONS.length * 100) + '%';
+    document.getElementById('prog-label').textContent = `${n} מתוך ${QUESTIONS.length} שאלות נענו`;
+  }
+
+  /* ─── DATETIME INIT ──────────────────────────────── */
+  function setNow() {
+    const d  = new Date();
+    const p  = n => String(n).padStart(2, '0');
+    document.getElementById('datetime').value =
+      `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  /* ─── NAVIGATION ─────────────────────────────────── */
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goToQuestionnaire() {
+    const fn  = document.getElementById('firstName').value.trim();
+    const ln  = document.getElementById('lastName').value.trim();
+    const dt  = document.getElementById('datetime').value;
+    const err = document.getElementById('err-a');
+    if (!fn || !ln || !dt) { err.style.display = 'block'; return; }
+    err.style.display = 'none';
+    showScreen('scr-b');
+  }
+
+  /* ─── SUBMIT ─────────────────────────────────────── */
+  function submitForm() {
+    const unanswered = QUESTIONS.map(q => q.id).filter(id => ratings[id] === undefined);
+    const err = document.getElementById('err-b');
+
+    if (unanswered.length) {
+      err.style.display = 'block';
+      unanswered.forEach(id => document.getElementById(`qcard-${id}`).classList.add('error'));
+      // scroll to first unanswered
+      document.getElementById(`qcard-${unanswered[0]}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    err.style.display = 'none';
+
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('submit-btn').style.display = 'none';
+
+    const payload = {
+      firstName:   document.getElementById('firstName').value.trim(),
+      lastName:    document.getElementById('lastName').value.trim(),
+      datetime:    document.getElementById('datetime').value,
+      pain:        ratings.pain,
+      fatigue:     ratings.fatigue,
+      drowsiness:  ratings.drowsiness,
+      nausea:      ratings.nausea,
+      appetite:    ratings.appetite,
+      dyspnea:     ratings.dyspnea,
+      depression:  ratings.depression,
+      anxiety:     ratings.anxiety,
+      wellbeing:   ratings.wellbeing,
+    };
+
+    fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode:   'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    .then(() => showScreen('scr-c'))
+    .catch(() => {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('submit-btn').style.display = 'block';
+      alert('אירעה שגיאה בשליחת הנתונים. אנא בדוק את החיבור לאינטרנט ונסה שוב.');
+    });
+  }
+
+  /* ─── RESET ──────────────────────────────────────── */
+  function resetAll() {
+    document.getElementById('firstName').value = '';
+    document.getElementById('lastName').value  = '';
+    setNow();
+    QUESTIONS.forEach(q => {
+      delete ratings[q.id];
+      const row = document.getElementById(`row-${q.id}`);
+      if (row) row.querySelectorAll('.r-btn').forEach(b => { b.classList.remove('sel'); applyUnsel(b); });
+      const card = document.getElementById(`qcard-${q.id}`);
+      if (card) card.classList.remove('error');
+    });
+    document.getElementById('prog-bar').style.width   = '0%';
+    document.getElementById('prog-label').textContent = `0 מתוך ${QUESTIONS.length} שאלות נענו`;
+    document.getElementById('loading').style.display     = 'none';
+    document.getElementById('submit-btn').style.display  = 'block';
+    document.getElementById('err-a').style.display       = 'none';
+    document.getElementById('err-b').style.display       = 'none';
+    showScreen('scr-a');
+  }
+
+  /* ─── INIT ───────────────────────────────────────── */
+  setNow();
+  buildQuestions();
+</script>
+</body>
+</html>
